@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever Builds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a guild build sheet, confident and easy to scan in-game.
+   IDEA: a character paperdoll / gear tooltip from the game itself.
+   PICTURE: the gear grid of item cards with quality colours, then the talent trees.
+   COLOUR and TYPE: arcane night violet ground, WoW item-quality purple and blue, gold for enchants; Cinzel titles, Source Sans 3 body.
+   LAYOUT: spec tabs, build switcher, stats column beside two-column gear grid, talents below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f3f9,#120f1a);--panel:light-dark(#ffffff,#1b1727);--line:light-dark(#dcd6e8,#2e2840);
+--ink:light-dark(#17131f,#ece8f5);--mute:light-dark(#625b73,#a59fb8);
+--epic:light-dark(#8a2fd0,#b56cf5);--rare:light-dark(#0061c2,#4aa3ff);--ench:light-dark(#1f8a2f,#4fd165);
+--gold:light-dark(#9a6a00,#e8b84a);--acc:light-dark(#6a3fd1,#9d7bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:linear-gradient(160deg,#241a3d,#120f1a 70%);color:#ece8f5}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:28px;margin-bottom:6px}
+h3{font-size:19px}
+.sub{color:#bdb5d4;margin:8px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.tab{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+header .tab{background:#ffffff10;border-color:#ffffff30;color:#ece8f5}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+header .tab[aria-selected=true]{background:#9d7bff;border-color:#9d7bff;color:#120f1a}
+.tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tab:disabled{opacity:.5;cursor:default}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.gear{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.dps{font:700 36px/1 "Source Sans 3",sans-serif;margin:4px 0 2px}
+.small{font-size:14px;color:var(--mute)}
+.stats{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.stats th{text-align:left;font-family:Cinzel,serif;font-size:14px;padding:14px 0 4px;color:var(--gold)}
+.stats td{padding:3px 0;border-bottom:1px solid var(--line)}
+.stats td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.col h3{font-size:15px;color:var(--mute);margin:0 0 8px;font-family:"Source Sans 3",sans-serif;font-weight:600}
+.item{display:grid;grid-template-columns:52px 88px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:8px}
+.item .slot{font-size:13px;color:var(--mute);text-transform:none}
+.item .name{font-weight:700}
+.item .il{font-size:13px;color:var(--mute);white-space:nowrap}
+.item .ico{grid-row:1/3;width:52px;height:52px;border-radius:6px;border:2px solid var(--line);align-self:center}
+.epic .ico{border-color:var(--epic)}.rare .ico{border-color:var(--rare)}
+.item .en{grid-column:3/5;font-size:14px;color:var(--ench)}
+.item .en.none{color:var(--mute)}
+.none .name{color:var(--mute);font-weight:400}.epic .name{color:var(--epic)}.rare .name{color:var(--rare)}
+.diff{border-left:4px solid var(--gold)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:0 0 14px}
+.legend b{font-weight:700}
+.talents{display:grid;gap:22px}
+.tcard img{display:block;width:100%;height:auto;border-radius:8px;margin-top:12px}
+.split{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.p-arc{background:#9d7bff26;color:var(--acc)}.p-fire{background:#ff7a3326;color:light-dark(#b34700,#ff9a5c)}.p-frost{background:#4aa3ff26;color:var(--rare)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.gear{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:52px minmax(0,1fr) auto}.item .ico{grid-row:1/4}.item .slot{grid-column:2/4}.item .en{grid-column:2/4}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>WoW Forever builds</h1>
+    <p class="sub">Gear, enchants, stats and talents · Phase 1 · last updated 27 Nov 2026</p>
+    <div class="tabs" role="tablist" aria-label="Spec" id="specTabs"></div>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="gearSec">
+    <div class="wrap">
+      <h2 id="specTitle">Arcane Mage gear</h2>
+      <p class="lede" id="specLede"></p>
+      <div class="tabs" role="tablist" aria-label="Gear set" id="setTabs" style="margin:0 0 18px"></div>
+      <div class="legend">
+        <span><b style="color:var(--epic)">Purple</b> epic</span>
+        <span><b style="color:var(--rare)">Blue</b> rare</span>
+        <span><b style="color:var(--ench)">Green</b> enchant</span>
+        <span><b style="color:var(--gold)">Gold edge</b> slot differs from the other set</span>
+      </div>
+      <div class="gear">
+        <aside class="card" id="statCard"></aside>
+        <div class="cols" id="gearCols"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>Talents</h2>
+      <p class="lede" id="talentLede"></p>
+      <div class="talents" id="talentList"></div>
+    </div>
+  </section>
+
+  <footer class="band" style="padding-top:0">
+    <div class="wrap">Gear and stats exported from WoWSims Forever (game 1.60.1). Sim DPS uses 25,000 iterations. Item level is shown next to each piece.</div>
+  </footer>
+</main>
+
+<script>
+{
+const E='epic',R='rare';
+const specs=[
+ {id:'arcane',name:'Arcane Mage',tlede:'Two talent setups for this spec. Both put 3 points in Frost.',lede:'Two gear sets for the same Arcane setup: one for players with more gold to spend, and one built from cheaper, easier-to-get pieces. Both sit at the 12% spell hit cap.',
+  sets:[
+   {id:'expensive',ic:'exp',name:'Pre-BiS (expensive)',dps:'936.91',
+    stats:{Health:3700,Mana:7368,Stamina:251,Intellect:429,Spirit:288,'Spell Damage':643,'Arcane Spell Damage':'663 (+20)','Fire Spell Damage':643,'Frost Spell Damage':643,'Spell Hit':'12.00%','Spell Crit':'22.41%','Spell Haste':'0.00%','Spell Piercing':24},
+    left:[['Head','Sorcerer’s Crown',60,E,'Healing and Spell Damage +8'],['Neck','Nacreous Shell Necklace',61,R,'+6 Spell Power'],['Shoulders','Sorcerer’s Mantle',65,R,''],['Back','Arcanoweave Cloak',65,R,''],['Chest','Robe of the Archmage',62,E,'Intellect +10'],['Wrist','Sorcerer’s Bindings',65,R,'+16 Spell Power'],['Main hand','Sageblade',64,E,'Revelation'],['Off hand','Therazane’s Touch',60,E,''],['Ranged','Bonecreeper Stylus',62,R,'']],
+    right:[['Hands','Sorcerer’s Gauntlets',55,E,'Arcane Damage +20'],['Waist','Belt of the Archmage',62,E,''],['Legs','Sorcerer’s Leggings',66,R,'Healing and Spell Damage +8'],['Feet','Sorcerer’s Sandals',60,E,'Spell Power +6 and Armor +40'],['Ring','Channeler’s Ring',65,R,''],['Ring','Songstone of Ironforge',60,R,''],['Trinket','Draconic Infused Emblem',63,R,''],['Trinket','Eye of the Beast',63,R,'']]},
+   {id:'affordable',ic:'aff',name:'Pre-BiS (affordable)',dps:'892.27',
+    stats:{Health:3120,Mana:6828,Stamina:193,Intellect:393,Spirit:282,'Spell Damage':608,'Arcane Spell Damage':'628 (+20)','Fire Spell Damage':608,'Frost Spell Damage':608,'Spell Hit':'12.00%','Spell Crit':'20.30%','Spell Haste':'0.00%','Spell Piercing':21},
+    left:[['Head','Spellweaver’s Turban',63,R,'Healing and Spell Damage +8'],['Neck','Nacreous Shell Necklace',61,R,'+6 Spell Power'],['Shoulders','Mantle of the Timbermaw',61,R,''],['Back','Arcanoweave Cloak',65,R,''],['Chest','Robe of the Archmage',62,E,'Intellect +10'],['Wrist','Sublime Wristguards',60,R,'+16 Spell Power'],['Main hand','Witchblade',62,R,'Revelation'],['Off hand','Obsidian Bauble',58,R,''],['Ranged','Bonecreeper Stylus',62,R,'']],
+    right:[['Hands','Hands of Power',60,R,'Arcane Damage +20'],['Waist','Ban’thok Sash',54,R,''],['Legs','Skyshroud Leggings',60,R,'Healing and Spell Damage +8'],['Feet','Kayser’s Boots of Precision',61,R,'Spell Power +6 and Armor +40'],['Ring','Channeler’s Ring',65,R,''],['Ring','Songstone of Ironforge',60,R,''],['Trinket','Draconic Infused Emblem',63,R,''],['Trinket','Eye of the Beast',63,R,'']]}
+  ],
+  talents:[
+   {name:'Arcane',split:[35,13,3],img:'talents-arcane.png',note:'Deep Arcane, with the Fire points spent on the top-row damage talents.'},
+   {name:'Arcane / Fire',split:[32,16,3],img:'talents-arcane-fire.png',note:'Takes 3 points out of Arcane and puts them further down the Fire tree.'}
+  ]},
+ {id:'fire',name:'Fire Mage',lede:'BiS gear for Fire. The Frostfire Bolt (FFB) tab uses this same gear with different talents.',
+  tlede:'Standard Fire talents.',
+  sets:[
+   {id:'bis',ic:'fire',name:'BiS (expensive)',dps:'958.92',
+    stats:{Health:3630,Mana:6828,Stamina:244,Intellect:393,Spirit:288,'Spell Damage':610,'Arcane Spell Damage':'610 (+0)','Fire Spell Damage':'730 (+120)','Frost Spell Damage':'710 (+100)','Spell Hit':'12.00%','Spell Crit':'18.80%','Spell Haste':'0.00%','Spell Piercing':30},
+    left:[['Head','Sorcerer\u2019s Crown',60,E,'Healing and Spell Damage +8'],['Neck','Nacreous Shell Necklace',61,R,'+6 Spell Power'],['Shoulders','Sorcerer\u2019s Mantle',65,R,''],['Back','Arcanoweave Cloak',65,R,''],['Chest','Robe of the Archmage',62,E,'Spell Power +6 and Armor +40'],['Wrist','Sorcerer\u2019s Bindings',65,R,'+16 Spell Power'],['Main hand','Elemental Mage Staff',61,E,'+65 Spell Power'],['Off hand','Empty (staff is two-handed)',null,'none',null],['Ranged','Bonecreeper Stylus',62,R,'']],
+    right:[['Hands','Sorcerer\u2019s Gauntlets',55,E,'Spell Power +6 and Armor +40'],['Waist','Belt of the Archmage',62,E,''],['Legs','Sorcerer\u2019s Leggings',66,R,'Healing and Spell Damage +8'],['Feet','Sorcerer\u2019s Sandals',60,E,'Spell Power +6 and Armor +40'],['Ring','Channeler\u2019s Ring',65,R,''],['Ring','Rune Band of Wizardry',63,R,''],['Trinket','Weakness Analyzer',65,R,''],['Trinket','Eye of the Beast',63,R,'']]}
+  ],
+  talents:[
+   {name:'Fire',split:[16,32,3],img:'talents-fire.png',note:'16 Arcane, 32 Fire, 3 Frost.'}
+  ]}
+];
+{const a=specs[0].sets[1],f=specs[1];
+ f.sets.push({id:'affordable',ic:'aff',name:'Pre-BiS (affordable)',dps:'959',stats:null,
+  note:'Same gear as the Arcane affordable set, with Weakness Analyzer in place of Draconic Infused Emblem.',
+  left:a.left.map(x=>[...x]),
+  right:a.right.map((x,i)=>i===6?['Trinket','Weakness Analyzer',65,R,'','icons/fire-r6.png']:[...x])});
+ f.lede='Two gear sets for Fire: BiS (expensive) and a cheaper pre-BiS. The Frostfire Bolt (FFB) tab uses the same gear with different talents.';
+}
+{const f=specs[1];
+ specs.push({id:'ffb',name:'Frostfire Bolt (FFB)',lede:'Same gear as Fire BiS; only the talents change. Frostfire Bolt mixes Fire and Frost, so it skips Arcane entirely.',
+  tlede:'Frostfire Bolt talents: no Arcane, 29 Fire and 22 Frost.',
+  sets:f.sets.map(x=>({...x,dps:{'bis':'908.31','affordable':'818.78'}[x.id]||null})),
+  talents:[{name:'Frostfire Bolt (FFB)',split:[0,29,22],img:'talents-ffb.png',note:'0 Arcane, 29 Fire, 22 Frost.'}]});}
+const later=['More specs coming soon'];
+let spec=specs[0],set=spec.sets[0];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const groups=[['Base',['Health','Mana']],['Attributes',['Stamina','Intellect','Spirit']],['Spell',['Spell Damage','Arcane Spell Damage','Fire Spell Damage','Frost Spell Damage','Spell Hit','Spell Crit','Spell Haste','Spell Piercing']]];
+function other(){return spec.sets.find(s=>s!==set)}
+function itemHTML(it,i,side){
+  const o=other(),oi=o&&o[side][i];
+  const d=oi&&oi[1]!==it[1];
+  return `<div class="item ${it[3]}${d?' diff':''}"><img class="ico" src="${esc(it[5]||`icons/${set.ic}-${side[0]}${i}.png`)}" alt="" width="52" height="52"><span class="slot">${esc(it[0])}</span><span class="name">${esc(it[1])}</span><span class="il">${it[2]?'ilvl '+it[2]:''}</span><span class="en${it[4]?'':' none'}">${it[4]?esc(it[4]):(it[4]===null?'':'No enchant')}</span></div>`;
+}
+function render(){
+  $('specTabs').innerHTML=specs.map(s=>`<button class="tab" role="tab" aria-selected="${s===spec}" data-spec="${s.id}">${esc(s.name)}</button>`).join('')+later.map(l=>`<button class="tab" disabled>${esc(l)}</button>`).join('');
+  $('specTitle').textContent=spec.name+' gear';
+  $('specLede').textContent=spec.lede;
+  $('talentLede').textContent=spec.tlede;
+  $('setTabs').innerHTML=spec.sets.map(s=>`<button class="tab" role="tab" aria-selected="${s===set}" data-set="${s.id}">${esc(s.name)}</button>`).join('');
+  const st=set.stats;
+  $('statCard').innerHTML=`<h3>${esc(set.name)}</h3>`+
+   (set.dps?`<div class="dps">${esc(set.dps)}</div><div class="small">sim DPS (WoWSims, 25,000 iterations)</div>`:`<div class="small" style="margin-top:6px">Sim DPS not recorded for this set yet.</div>`)+
+   (set.note?`<p class="small" style="margin:10px 0 0">${esc(set.note)}</p>`:'')+
+   (!st?`<p class="small" style="margin:10px 0 0">Full stat sheet not recorded for this set yet.</p>`:
+   `<table class="stats">${groups.map(g=>`<tr><th colspan="2">${g[0]}</th></tr>`+g[1].map(k=>`<tr><td>${esc(k)}</td><td>${esc(st[k])}</td></tr>`).join('')).join('')}</table>`);
+  $('gearCols').innerHTML=`<div class="col"><h3>Armour and weapons</h3>${set.left.map((it,i)=>itemHTML(it,i,'left')).join('')}</div><div class="col"><h3>Hands to trinkets</h3>${set.right.map((it,i)=>itemHTML(it,i,'right')).join('')}</div>`;
+  $('talentList').innerHTML=spec.talents.map(t=>`<article class="card tcard"><h3>${esc(t.name)}</h3><div class="split"><span class="pill p-arc">Arcane ${t.split[0]}</span><span class="pill p-fire">Fire ${t.split[1]}</span><span class="pill p-frost">Frost ${t.split[2]}</span></div><p class="small" style="margin:8px 0 0">${esc(t.note)}</p><img src="${esc(t.img)}" alt="${esc(t.name)} talent trees: ${t.split.join('/')}" loading="lazy"></article>`).join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-spec],button[data-set]');if(!b)return;
+  if(b.dataset.spec){spec=specs.find(s=>s.id===b.dataset.spec);set=spec.sets[0]}
+  if(b.dataset.set){set=spec.sets.find(s=>s.id===b.dataset.set)}
+  render();
+});
+render();
+}
+</script>
+</body>
+</html>
